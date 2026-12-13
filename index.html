@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La maqueta de la Sèquia sobre la teva taula</title>
+<meta name="description" content="Maqueta en relleu de la Sèquia de Manresa en realitat augmentada: posa-la sobre la taula amb el mòbil o la tauleta.">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7fa,#0f1d27);--ink:light-dark(#10222b,#e8eef2);--soft:light-dark(#e1edf5,#1b2e3c);--acc:#1f7fb8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+header{padding:16px 18px 8px;max-width:900px;margin:auto}
+h1{font-size:clamp(26px,6vw,40px);line-height:1.08;margin:4px 0 6px}
+header p{margin:0;opacity:.85}
+model-viewer{display:block;width:100%;height:62vh;min-height:340px;background:var(--soft);--poster-color:transparent}
+#ra{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);border:0;border-radius:28px;padding:14px 22px;font:700 17px system-ui;background:var(--acc);color:#fff;box-shadow:0 4px 14px rgb(0 0 0/.25)}
+#progres{position:absolute;left:0;top:0;height:5px;background:var(--acc);width:0;transition:width .2s}
+main{max-width:900px;margin:auto;padding:14px 18px 34px}
+.tria{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.tria button{flex:1 1 200px;min-height:48px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);font:600 15px system-ui;padding:8px 12px}
+.tria button[aria-pressed=true]{background:var(--acc);color:#fff}
+ol{padding-left:22px;margin:6px 0 14px}li{margin-bottom:6px}
+#estat{font-weight:700}
+.peu{font-size:14px;opacity:.75;border-top:1px solid var(--soft);padding-top:12px;margin-top:18px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+<h1>La maqueta de la Sèquia sobre la teva taula</h1>
+<p>Realitat augmentada amb el mòbil o la tauleta, a la mida real de la maqueta impresa.</p>
+</header>
+<model-viewer id="mv" src="maqueta_sequia_lleugera.glb" alt="Maqueta en relleu de la Sèquia de Manresa, pintada amb els usos del sòl" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" camera-controls touch-action="pan-y" shadow-intensity="1" camera-orbit="0deg 55deg auto">
+<div id="progres" slot="progress-bar"></div>
+<button slot="ar-button" id="ra">📱 Posa-la sobre la taula</button>
+</model-viewer>
+<main>
+<p id="estat" aria-live="polite">Carregant la maqueta…</p>
+<div class="tria" role="group" aria-label="Versió del model">
+<button type="button" data-src="maqueta_sequia_lleugera.glb" aria-pressed="true">Versió lleugera (5 MB)</button>
+<button type="button" data-src="maqueta_sequia_completa.glb" aria-pressed="false">Més detall (13 MB)</button>
+</div>
+<ol>
+<li>Toca el botó blau <b>Posa-la sobre la taula</b> i dona permís a la càmera.</li>
+<li>Apunta a una taula ben il·luminada i mou una mica el mòbil fins que la detecti.</li>
+<li>La maqueta surt a la mida real impresa: <b>48 × 83 cm</b>. Camina al voltant, acosta-t'hi i ajup-te per veure les valls.</li>
+</ol>
+<p>Sense realitat augmentada també la pots girar i ampliar amb el dit aquí mateix.</p>
+<p class="peu">El relleu està exagerat 2,5 vegades, com a la maqueta impresa, i els colors són els de la llegenda per pintar. Dades: relleu LiDAR i cobertes del sòl de l'Institut Cartogràfic i Geològic de Catalunya. Creació i disseny: Sofia de la Dueña, Escola La Sèquia.</p>
+</main>
+<script>
+{
+const mv=document.getElementById("mv"),estat=document.getElementById("estat"),barra=document.getElementById("progres");
+mv.addEventListener("progress",e=>{barra.style.width=(e.detail.totalProgress*100)+"%";barra.style.opacity=e.detail.totalProgress>=1?0:1;});
+mv.addEventListener("load",()=>{estat.textContent=mv.canActivateAR?"Maqueta carregada. Toca el botó blau per posar-la sobre la taula.":"Maqueta carregada. En aquest aparell no es pot fer realitat augmentada: gira-la i amplia-la amb el dit.";});
+mv.addEventListener("error",()=>{estat.textContent="No s'ha pogut carregar la maqueta. Torna-ho a provar.";});
+mv.addEventListener("ar-status",e=>{if(e.detail.status==="failed")estat.textContent="No s'ha pogut obrir la realitat augmentada en aquest aparell.";});
+document.querySelectorAll(".tria button").forEach(b=>b.addEventListener("click",()=>{
+document.querySelectorAll(".tria button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+estat.textContent="Carregant la maqueta…";mv.src=b.dataset.src;}));
+}
+</script>
+</body>
+</html>
